@@ -62,6 +62,3 @@ google-services.json
 
 # Android Profiling
 *.hprof
-
-# ephemeral AI stuff
-.orchestrator/

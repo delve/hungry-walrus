@@ -7,12 +7,9 @@ Android nutrition tracking app. Local-first, no backend. Kotlin + Jetpack Compos
 - UI: Jetpack Compose
 - Local storage: Room database
 - External API: Open Food Facts (free, no auth required)
-- External API: USDA FoodData Central (free, API key required)
+- External API: USDA FoodData Central (free, API key required; the user enters it in app Settings at runtime, it is not a build input)
 - Min SDK: 29 (Android 10)
-- Target SDK: TBD by Architect
-
-## Environment
-- ANDROID_HOME: ~/Android/Sdk
+- Target / compile SDK: 35
 - JDK: 17
 
 ## Core features
@@ -22,17 +19,35 @@ Android nutrition tracking app. Local-first, no backend. Kotlin + Jetpack Compos
 - Rolling 7-day and 28-day summary views
 
 ## Project structure
-- `/docs` — long-lived project documentation
-- `/handoffs` — agent output documents passed between pipeline stages
 - `/app` — Android application source
-- `.claude/agents/` — agent role definitions
+- `/docs` — long-lived project documentation
+  - `requirements.md` — product requirements
+  - `architecture.md` — technical architecture (current state, binding)
+  - `design.md` — UI/UX specification (binding)
+  - `backlog.md` — deferred work, open findings, bugs
+  - `notes.md` — the product owner's working notes
+- `/scripts` — developer utilities (not used by the build)
+- `.claude/agents/` — role definitions: architect, designer, developer, code-reviewer, qa, devops
 
 ## Commands
-- TBD — will be populated after DevOps agent configures the build pipeline
+- Build and unit test: `./gradlew build test`
+- Debug APK: `./gradlew assembleDebug`
+- Further commands are added by the devops role once CI exists.
+
+## Work order
+The app has three layers: data → domain → ui. A change that spans layers is done in that order, because each layer depends on the one before it. Do not work on a layer before the layers it depends on are merged.
+
+## Rules
+- `docs/architecture.md` and `docs/design.md` are binding. Do not deviate from them. If one seems wrong or incomplete, stop and report it; changes to either document need the product owner's approval.
+- Write tests only for code in this project. Do not test 3rd party libraries or builtin language libraries.
+- Delete obsolete files. Do not leave stubs or empty placeholders.
+- Code comments describe current behaviour or rationale. Never reference review comments, findings, tracking IDs, or the backlog.
+- Work is complete only when `./gradlew build test` passes.
+- Deferred work: anything valid that is not done in the current change goes in `docs/backlog.md` and is listed in the pull request description. Remove a backlog item in the pull request that completes it.
+- Per-change notes (what was built, deviations, tests, files changed) go in the pull request description, not in files in the repository.
 
 ## Key decisions
 - All user data stored locally on device. No cloud sync, no user accounts.
 - Internet access is only for nutrition data lookups via food database APIs.
 - English only, UK formatting conventions (dd/MM/yyyy, comma for thousands).
 - Metric units. Energy in kilocalories (kcal).
-- Agent outputs (architecture doc, design spec, review reports) go in /handoffs.
