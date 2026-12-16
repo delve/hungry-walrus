@@ -32,7 +32,7 @@ Android nutrition tracking app. Local-first, no backend. Kotlin + Jetpack Compos
 ## Commands
 - Build and unit test: `./gradlew build test`
 - Debug APK: `./gradlew assembleDebug`
-- CI: `.github/workflows/ci.yml` runs `./gradlew build test` on every pull request and on pushes to `main` (ubuntu-latest, JDK 17, Gradle caching). A pull request is mergeable only when it is green.
+- CI: `.github/workflows/ci.yml` runs `./gradlew build test` on every pull request and on pushes to `main` (ubuntu-latest, JDK 17, Gradle caching). A pull request should only be merged when it is green.
 - Further commands are added by the devops role.
 
 ## Work order
