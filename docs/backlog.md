@@ -15,3 +15,4 @@ Format: `- [area] summary — source`
 
 ## DevOps
 - [devops] Release workflow, signing and sideloading docs (devops brief): signed release APK workflow, signing key and GitHub secrets docs, sideloading docs in `docs/release.md`
+- [devops] Robolectric DAO tests download the Android SDK jar from Maven Central at test time, so a network error fails CI intermittently. Cache the jar between runs or make it available offline
