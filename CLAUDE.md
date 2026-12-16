@@ -32,7 +32,8 @@ Android nutrition tracking app. Local-first, no backend. Kotlin + Jetpack Compos
 ## Commands
 - Build and unit test: `./gradlew build test`
 - Debug APK: `./gradlew assembleDebug`
-- Further commands are added by the devops role once CI exists.
+- CI: `.github/workflows/ci.yml` runs `./gradlew build test` on every pull request and on pushes to `main` (ubuntu-latest, JDK 17, Gradle caching). A pull request is mergeable only when it is green.
+- Further commands are added by the devops role.
 
 ## Work order
 The app has three layers: data → domain → ui. A change that spans layers is done in that order, because each layer depends on the one before it. Do not work on a layer before the layers it depends on are merged.
