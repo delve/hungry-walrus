@@ -62,7 +62,7 @@ UI-related code.
 - **Critical**: must be fixed before merge (incorrect behaviour,
   architecture violation, broken integration).
 - **Warning**: should be fixed in this pull request.
-- **Observation**: optional; may be deferred to `docs/backlog.md`.
+- **Observation**: optional; may be deferred to a GitHub issue per CLAUDE.md.
 
 ## Output
 

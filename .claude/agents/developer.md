@@ -59,8 +59,8 @@ that you must understand and build upon consistently.
   behaviour or rationale. Do not reference review findings, PR comments,
   or the backlog in code comments.
 - When fixing review comments: fix the issue, or reply explaining why
-  not. Anything valid you decide not to fix in this change goes in
-  `./docs/backlog.md`.
+  not. Anything valid you decide not to fix in this change becomes
+  a GitHub issue per CLAUDE.md.
 
 ## Output
 
@@ -70,5 +70,5 @@ pull request description. Cover:
 - Deviations from architecture or design, and issues encountered.
 - Concerns about integration with other layers.
 - Unit tests written and what they cover, and any tests removed and why.
-- Items added to `docs/backlog.md`.
+- Issues created for deferred work.
 - A full list of files changed, added, or removed.
