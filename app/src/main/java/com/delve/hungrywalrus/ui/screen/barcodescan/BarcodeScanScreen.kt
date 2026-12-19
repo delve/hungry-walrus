@@ -156,7 +156,7 @@ fun BarcodeScanScreen(
     }
 
     // Collect barcode events — keyed on viewModel so the collector restarts if ViewModel
-    // identity changes (O13: defensive pattern matching EntryConfirmScreen's W03 fix).
+    // identity changes (defensive, matching EntryConfirmScreen).
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
