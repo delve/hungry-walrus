@@ -9,7 +9,7 @@ import org.junit.Test
  * [EditIngredientSheet] to render stored `Double` field values into editable text
  * (architecture §7.8, design §3.13a).
  *
- * O10 (UI Pass 1): These tests guard against the silent-rounding regression that
+ * These tests guard against the silent-rounding regression that
  * would occur if the sheet were to use `Formatter.formatMacro()` (which rounds to
  * the nearest 0.5g) for the weight or per-100g fields. The display rounding in
  * §7.4 applies only to surfaces such as progress bars and list rows; in-place edit
@@ -85,7 +85,7 @@ class EditIngredientSheetFormatTest {
 
     @Test
     fun `precision-loss regression for stored 76 point 3 grams weight`() {
-        // O10 regression: a recipe ingredient stored at 76.3g must surface in the edit
+        // Precision regression: a recipe ingredient stored at 76.3g must surface in the edit
         // sheet as "76.3", not as the rounded "76.5" that the previous implementation
         // produced via Formatter.formatMacro. Confirming the sheet without changing
         // the weight would otherwise silently update the stored value from 76.3 to 76.5.
