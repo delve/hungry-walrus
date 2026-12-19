@@ -18,7 +18,8 @@ Read the following before starting:
 - Product requirements: `./docs/requirements.md`
 - Technical architecture: `./docs/architecture.md`
 - UI/UX design specification: `./docs/design.md`
-- Known deferred work: `./docs/backlog.md`
+- Known deferred work: open GitHub issues labelled `backlog`
+  (`gh api -X GET repos/{owner}/{repo}/issues -f labels=backlog`)
 - Recent changes: `git log` and the descriptions of recently merged pull
   requests, for the area named in your task.
 
@@ -61,13 +62,14 @@ Then examine the codebase.
 - Test behaviour against the requirements and design spec, not against
   what the code happens to do. If the code does something that
   contradicts the spec, that is a bug.
-- If an item in `docs/backlog.md` describes a known issue, check whether
+- If an open `backlog` issue describes a known issue, check whether
   it manifests as a test failure and say so in your report.
 
 ## Outputs
 
-Add each bug found to `./docs/backlog.md` under a `## Bugs` section,
-one line each with severity.
+Create a GitHub issue for each bug found, per CLAUDE.md, labelled
+`backlog`, `bug`, an area label and one of `sev:critical`,
+`sev:moderate` or `sev:minor`.
 
 End with a report in your final message (the same content belongs in the
 pull request description for any tests you add):

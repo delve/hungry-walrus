@@ -24,7 +24,6 @@ Android nutrition tracking app. Local-first, no backend. Kotlin + Jetpack Compos
   - `requirements.md` — product requirements
   - `architecture.md` — technical architecture (current state, binding)
   - `design.md` — UI/UX specification (binding)
-  - `backlog.md` — deferred work, open findings, bugs
   - `notes.md` — the product owner's working notes
 - `/scripts` — developer utilities (not used by the build)
 - `.claude/agents/` — role definitions: architect, designer, developer, code-reviewer, qa, devops
@@ -44,7 +43,7 @@ The app has three layers: data → domain → ui. A change that spans layers is 
 - Delete obsolete files. Do not leave stubs or empty placeholders.
 - Code comments describe current behaviour or rationale. Never reference review comments, findings, tracking IDs, or the backlog.
 - Work is complete only when `./gradlew build test` passes.
-- Deferred work: anything valid that is not done in the current change goes in `docs/backlog.md` and is listed in the pull request description. Remove a backlog item in the pull request that completes it.
+- Deferred work: anything valid not done in the current change becomes a GitHub issue created with `gh api` (REST; `gh issue` is blocked), labelled `backlog` + type (`feature`/`code-quality`/`bug`) + area (`area:data|domain|ui|build`), and is listed in the pull request description. A pull request that completes an issue says `Fixes #n` in its description.
 - Per-change notes (what was built, deviations, tests, files changed) go in the pull request description, not in files in the repository.
 
 ## Key decisions

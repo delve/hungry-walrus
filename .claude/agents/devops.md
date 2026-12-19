@@ -42,7 +42,7 @@ test setup, and any workflows in `.github/workflows/`.
 ## Rules
 - Do not modify application code or test code. If you find issues
   with the build configuration that require application code changes,
-  report them and add them to `./docs/backlog.md`.
+  report them and create a GitHub issue for each, per CLAUDE.md.
 - Do not set up Play Store publishing. The current release target is
   sideloading only.
 - Do not generate or commit signing keys. Document the process only.

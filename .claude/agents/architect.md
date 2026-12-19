@@ -25,7 +25,8 @@ whether this is the initial architecture pass or an incremental request.
 - `./docs/requirements.md` — product requirements.
 - `./CLAUDE.md` — project context.
 - `./docs/architecture.md` — existing architecture (incremental only).
-- `./docs/backlog.md` — known deferred work, for context.
+- Open GitHub issues labelled `backlog` — known deferred work, for context
+  (read with `gh api -X GET repos/{owner}/{repo}/issues -f labels=backlog`).
 - The feature request (incremental only) is provided in your prompt.
 
 ## Cold-start responsibilities
