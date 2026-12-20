@@ -56,7 +56,7 @@ fun WeightEntryScreen(
         focusRequester.requestFocus()
     }
 
-    // Parse weight as Double then round to Int for chip selection (O14) and +/- buttons (W07).
+    // Parse weight as Double then round to Int for chip selection and +/- buttons.
     // This ensures decimal values like "100.0" still highlight the 100g chip, and +/- buttons
     // correctly increment/decrement from a decimal base rather than falling back to 0.
     val weightVal = uiState.weightG.toDoubleOrNull()?.roundToInt()

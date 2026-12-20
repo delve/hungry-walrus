@@ -164,8 +164,7 @@ class AddEntryViewModelCachingBehaviourTest {
      * values filled via [AddEntryViewModel.applyMissingValues], and the food then
      * becomes complete and is API-sourced, cacheItem must be called at that point.
      *
-     * Prior to this fix (W03) the food was not cached after applying missing values.
-     * This test verifies the corrected behaviour.
+     * The food must be cached once applying missing values completes it.
      */
     @Test
     fun `applyMissingValues that completes an OFF food triggers cacheItem`() = runTest {

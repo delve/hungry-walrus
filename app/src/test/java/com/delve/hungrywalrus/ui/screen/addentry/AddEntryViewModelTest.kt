@@ -61,7 +61,7 @@ class AddEntryViewModelTest {
         every { apiKeyStore.hasApiKey() } returns false
         every { apiKeyStore.getApiKey() } returns null
         every { recipeRepo.getAllRecipes() } returns flowOf(emptyList())
-        // W03 (UI Pass 1): selectFood / applyMissingValues now cache API-sourced
+        // selectFood / applyMissingValues cache API-sourced
         // complete results. Default the call to a no-op so existing tests that do
         // not specifically verify caching are not affected.
         coEvery { foodLookupRepo.cacheItem(any()) } just Runs
@@ -575,7 +575,7 @@ class AddEntryViewModelTest {
         assertFalse(state.ingredientMode)
     }
 
-    // W07: Tests for decimal weight handling in setWeight (used by +/- buttons after roundToInt)
+    // Tests for decimal weight handling in setWeight (used by +/- buttons after roundToInt)
 
     @Test
     fun `setWeight with decimal string computes correct scaled nutrition`() = runTest {
@@ -598,7 +598,7 @@ class AddEntryViewModelTest {
 
     @Test
     fun `setWeight with rounded integer after decimal preserves scaled nutrition`() = runTest {
-        // Simulates the W07 fix: user types "100.5", presses +, which rounds to 101 and adds 1 -> "102"
+        // Simulates the +/- buttons: user types "100.5", presses +, which rounds to 101 and adds 1 -> "102"
         val viewModel = createViewModel()
         val food = FoodSearchResult(
             id = "1", name = "Rice", source = FoodSource.MANUAL,
@@ -627,7 +627,7 @@ class AddEntryViewModelTest {
 
     @Test
     fun `setWeight with rounded integer from decimal decrement works correctly`() = runTest {
-        // Simulates the W07 fix: user types "150.7", presses -, rounds to 151, subtracts 1 -> "150"
+        // Simulates the +/- buttons: user types "150.7", presses -, rounds to 151, subtracts 1 -> "150"
         val viewModel = createViewModel()
         val food = FoodSearchResult(
             id = "1", name = "Rice", source = FoodSource.MANUAL,
@@ -654,7 +654,7 @@ class AddEntryViewModelTest {
         assertEquals(195.0, scaled!!.kcal, 0.001)
     }
 
-    // ---- W03 (UI Pass 1): selectFood / applyMissingValues cache API-sourced results ----
+    // ---- selectFood / applyMissingValues cache API-sourced results ----
 
     @Test
     fun `selectFood writes USDA complete result to cache via cacheItem`() = runTest {
@@ -688,7 +688,7 @@ class AddEntryViewModelTest {
 
     @Test
     fun `selectFood does not cache API result with missing fields`() = runTest {
-        // Per W03 the cache write is deferred until applyMissingValues completes the data.
+        // The cache write is deferred until applyMissingValues completes the data.
         val viewModel = createViewModel()
         val incomplete = FoodSearchResult(
             id = "off:incomplete", name = "Mystery Bar", source = FoodSource.OPEN_FOOD_FACTS,
