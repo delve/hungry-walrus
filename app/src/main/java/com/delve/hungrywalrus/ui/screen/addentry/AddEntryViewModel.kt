@@ -15,6 +15,7 @@ import com.delve.hungrywalrus.domain.usecase.ScaleNutritionUseCase
 import com.delve.hungrywalrus.domain.usecase.ValidateFoodDataUseCase
 import com.delve.hungrywalrus.util.ApiKeyStore
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,6 +93,10 @@ class AddEntryViewModel @Inject constructor(
     private val _events = Channel<AddEntryUiEvent>(Channel.BUFFERED)
     val events: Flow<AddEntryUiEvent> = _events.receiveAsFlow()
 
+    // In-flight text search and barcode lookup, cancelled by [resetState] so a late response
+    // from a previous flow cannot repopulate a freshly opened screen or emit a stale event.
+    private var searchJob: Job? = null
+    private var barcodeJob: Job? = null
 
     init {
         _uiState.value = _uiState.value.copy(hasUsdaKey = apiKeyStore.hasApiKey())
@@ -122,7 +127,8 @@ class AddEntryViewModel @Inject constructor(
             searchState = SearchState.Loading,
             searchQuery = query,
         )
-        viewModelScope.launch {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
             val result = foodLookupRepo.searchUsda(query)
             result.fold(
                 onSuccess = { results ->
@@ -151,7 +157,8 @@ class AddEntryViewModel @Inject constructor(
             searchState = SearchState.Loading,
             searchQuery = query,
         )
-        viewModelScope.launch {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
             val result = foodLookupRepo.searchOpenFoodFacts(query)
             result.fold(
                 onSuccess = { results ->
@@ -315,7 +322,8 @@ class AddEntryViewModel @Inject constructor(
 
     fun lookupBarcode(barcode: String) {
         _uiState.value = _uiState.value.copy(searchState = SearchState.Loading)
-        viewModelScope.launch {
+        barcodeJob?.cancel()
+        barcodeJob = viewModelScope.launch {
             val result = foodLookupRepo.lookupBarcode(barcode)
             result.fold(
                 onSuccess = { food ->
@@ -325,6 +333,8 @@ class AddEntryViewModel @Inject constructor(
                             selectedRecipe = null,
                             isRecipeSource = false,
                             foodName = food.name,
+                            weightG = "",
+                            scaledNutrition = null,
                             searchState = SearchState.Idle,
                         )
                         _events.send(AddEntryUiEvent.BarcodeResult(found = true, barcode = barcode))
@@ -407,8 +417,25 @@ class AddEntryViewModel @Inject constructor(
         }
     }
 
-    fun resetState() {
-        _uiState.value = AddEntryUiState(hasUsdaKey = apiKeyStore.hasApiKey())
+    /**
+     * Clears every user input and selection held by this shared ViewModel so that the next
+     * food-input screen opens with empty fields (search query, results, selected food or
+     * recipe, weight). Called when the user starts a new entry from a method chooser, because
+     * the ViewModel outlives individual screens: it is scoped to the log graph, or to the
+     * recipe screen for the ingredient sub-flow, where it is reused for every ingredient added.
+     *
+     * [ingredientMode] is set explicitly rather than reset so that screens opened before
+     * weight entry (e.g. manual entry reached from an ingredient search) see the correct mode.
+     */
+    fun resetState(ingredientMode: Boolean = false) {
+        searchJob?.cancel()
+        searchJob = null
+        barcodeJob?.cancel()
+        barcodeJob = null
+        _uiState.value = AddEntryUiState(
+            hasUsdaKey = apiKeyStore.hasApiKey(),
+            ingredientMode = ingredientMode,
+        )
     }
 
     /**

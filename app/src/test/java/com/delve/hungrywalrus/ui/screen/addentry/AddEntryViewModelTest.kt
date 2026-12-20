@@ -575,6 +575,138 @@ class AddEntryViewModelTest {
         assertFalse(state.ingredientMode)
     }
 
+    @Test
+    fun `resetState clears search query, results and selected recipe`() = runTest {
+        val results = listOf(
+            FoodSearchResult(
+                id = "1", name = "Apple", source = FoodSource.USDA,
+                kcalPer100g = 52.0, proteinPer100g = 0.3, carbsPer100g = 14.0, fatPer100g = 0.2,
+                missingFields = emptySet(),
+            ),
+        )
+        coEvery { foodLookupRepo.searchUsda("apple") } returns Result.success(results)
+        val recipe = Recipe(
+            id = 1, name = "Pasta", totalWeightG = 400.0,
+            totalKcal = 800.0, totalProteinG = 40.0, totalCarbsG = 100.0, totalFatG = 20.0,
+            createdAt = 0, updatedAt = 0,
+        )
+        val viewModel = createViewModel()
+        viewModel.updateSearchQuery("apple")
+        viewModel.searchUsda("apple")
+        testDispatcher.scheduler.advanceUntilIdle()
+        viewModel.selectRecipe(recipe)
+        viewModel.setWeight("150")
+
+        viewModel.resetState()
+
+        val state = viewModel.uiState.value
+        assertEquals("", state.searchQuery)
+        assertTrue(state.searchResults.isEmpty())
+        assertEquals(SearchState.Idle, state.searchState)
+        assertNull(state.selectedRecipe)
+        assertFalse(state.isRecipeSource)
+        assertEquals("", state.foodName)
+        assertEquals("", state.weightG)
+        assertNull(state.scaledNutrition)
+    }
+
+    @Test
+    fun `resetState with ingredientMode true clears inputs and enables ingredient mode`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.updateSearchQuery("rice")
+        viewModel.setWeight("150")
+
+        viewModel.resetState(ingredientMode = true)
+
+        val state = viewModel.uiState.value
+        assertTrue(state.ingredientMode)
+        assertEquals("", state.searchQuery)
+        assertEquals("", state.weightG)
+    }
+
+    @Test
+    fun `resetState re-reads USDA key status`() = runTest {
+        val viewModel = createViewModel()
+        assertFalse(viewModel.uiState.value.hasUsdaKey)
+        every { apiKeyStore.hasApiKey() } returns true
+
+        viewModel.resetState()
+
+        assertTrue(viewModel.uiState.value.hasUsdaKey)
+    }
+
+    @Test
+    fun `resetState discards results of an in-flight search`() = runTest {
+        val results = listOf(
+            FoodSearchResult(
+                id = "1", name = "Apple", source = FoodSource.USDA,
+                kcalPer100g = 52.0, proteinPer100g = 0.3, carbsPer100g = 14.0, fatPer100g = 0.2,
+                missingFields = emptySet(),
+            ),
+        )
+        coEvery { foodLookupRepo.searchUsda("apple") } returns Result.success(results)
+        val viewModel = createViewModel()
+        viewModel.searchUsda("apple")
+
+        // Reset before the launched search coroutine has had a chance to complete.
+        viewModel.resetState()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.searchResults.isEmpty())
+        assertEquals(SearchState.Idle, state.searchState)
+    }
+
+    @Test
+    fun `resetState discards result of an in-flight barcode lookup`() = runTest {
+        val food = FoodSearchResult(
+            id = "off1", name = "Cola", source = FoodSource.OPEN_FOOD_FACTS,
+            kcalPer100g = 42.0, proteinPer100g = 0.0, carbsPer100g = 10.6, fatPer100g = 0.0,
+            missingFields = emptySet(),
+        )
+        coEvery { foodLookupRepo.lookupBarcode("5449000000996") } returns Result.success(food)
+        val viewModel = createViewModel()
+
+        viewModel.events.test {
+            viewModel.lookupBarcode("5449000000996")
+            // Reset before the launched lookup coroutine has had a chance to complete.
+            viewModel.resetState()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            expectNoEvents()
+            val state = viewModel.uiState.value
+            assertEquals(null, state.selectedFood)
+            assertEquals(SearchState.Idle, state.searchState)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `lookupBarcode found clears weight left over from a previous selection`() = runTest {
+        val previous = FoodSearchResult(
+            id = "1", name = "Rice", source = FoodSource.MANUAL,
+            kcalPer100g = 130.0, proteinPer100g = 2.7, carbsPer100g = 28.0, fatPer100g = 0.3,
+            missingFields = emptySet(),
+        )
+        val scanned = FoodSearchResult(
+            id = "off1", name = "Cola", source = FoodSource.OPEN_FOOD_FACTS,
+            kcalPer100g = 42.0, proteinPer100g = 0.0, carbsPer100g = 10.6, fatPer100g = 0.0,
+            missingFields = emptySet(),
+        )
+        coEvery { foodLookupRepo.lookupBarcode("5449000000996") } returns Result.success(scanned)
+        val viewModel = createViewModel()
+        viewModel.selectFood(previous)
+        viewModel.setWeight("150")
+
+        viewModel.lookupBarcode("5449000000996")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(scanned, state.selectedFood)
+        assertEquals("", state.weightG)
+        assertNull(state.scaledNutrition)
+    }
+
     // Tests for decimal weight handling in setWeight (used by +/- buttons after roundToInt)
 
     @Test
