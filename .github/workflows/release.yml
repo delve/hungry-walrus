@@ -51,6 +51,7 @@ jobs:
 
       - name: Decode keystore
         run: |
+          umask 077
           keystore="$RUNNER_TEMP/release.jks"
           printf '%s' "$HW_KEYSTORE_BASE64" | base64 --decode > "$keystore"
           chmod 600 "$keystore"
@@ -62,10 +63,11 @@ jobs:
       - name: Name APK
         id: name
         run: |
+          ref_name="${GITHUB_REF_NAME//\//-}"
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-            version="$GITHUB_REF_NAME"
+            version="$ref_name"
           else
-            version="${GITHUB_REF_NAME//\//-}-${GITHUB_SHA::7}"
+            version="${ref_name}-${GITHUB_SHA::7}"
           fi
           apk_name="hungry-walrus-${version}.apk"
           mkdir -p "$RUNNER_TEMP/dist"
