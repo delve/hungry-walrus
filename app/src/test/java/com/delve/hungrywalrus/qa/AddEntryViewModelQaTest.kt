@@ -72,8 +72,8 @@ class AddEntryViewModelQaTest {
         every { apiKeyStore.getApiKey() } returns null
         every { recipeRepo.getAllRecipes() } returns flowOf(emptyList())
         // selectFood / applyMissingValues cache API-sourced
-        // complete results. Default the call to a no-op so existing QA tests are
-        // not affected by the new write path.
+        // complete results. Default the call to a no-op so tests that do not
+        // verify caching are unaffected.
         coEvery { foodLookupRepo.cacheItem(any()) } just Runs
     }
 
