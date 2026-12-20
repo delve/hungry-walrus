@@ -93,9 +93,10 @@ class AddEntryViewModel @Inject constructor(
     private val _events = Channel<AddEntryUiEvent>(Channel.BUFFERED)
     val events: Flow<AddEntryUiEvent> = _events.receiveAsFlow()
 
-    // In-flight text search, cancelled by [resetState] so a late response from a previous
-    // flow cannot repopulate the results of a freshly opened search screen.
+    // In-flight text search and barcode lookup, cancelled by [resetState] so a late response
+    // from a previous flow cannot repopulate a freshly opened screen or emit a stale event.
     private var searchJob: Job? = null
+    private var barcodeJob: Job? = null
 
     init {
         _uiState.value = _uiState.value.copy(hasUsdaKey = apiKeyStore.hasApiKey())
@@ -321,7 +322,8 @@ class AddEntryViewModel @Inject constructor(
 
     fun lookupBarcode(barcode: String) {
         _uiState.value = _uiState.value.copy(searchState = SearchState.Loading)
-        viewModelScope.launch {
+        barcodeJob?.cancel()
+        barcodeJob = viewModelScope.launch {
             val result = foodLookupRepo.lookupBarcode(barcode)
             result.fold(
                 onSuccess = { food ->
@@ -428,6 +430,8 @@ class AddEntryViewModel @Inject constructor(
     fun resetState(ingredientMode: Boolean = false) {
         searchJob?.cancel()
         searchJob = null
+        barcodeJob?.cancel()
+        barcodeJob = null
         _uiState.value = AddEntryUiState(
             hasUsdaKey = apiKeyStore.hasApiKey(),
             ingredientMode = ingredientMode,

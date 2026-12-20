@@ -614,12 +614,14 @@ class AddEntryViewModelTest {
     fun `resetState with ingredientMode true clears inputs and enables ingredient mode`() = runTest {
         val viewModel = createViewModel()
         viewModel.updateSearchQuery("rice")
+        viewModel.setWeight("150")
 
         viewModel.resetState(ingredientMode = true)
 
         val state = viewModel.uiState.value
         assertTrue(state.ingredientMode)
         assertEquals("", state.searchQuery)
+        assertEquals("", state.weightG)
     }
 
     @Test
@@ -653,6 +655,30 @@ class AddEntryViewModelTest {
         val state = viewModel.uiState.value
         assertTrue(state.searchResults.isEmpty())
         assertEquals(SearchState.Idle, state.searchState)
+    }
+
+    @Test
+    fun `resetState discards result of an in-flight barcode lookup`() = runTest {
+        val food = FoodSearchResult(
+            id = "off1", name = "Cola", source = FoodSource.OPEN_FOOD_FACTS,
+            kcalPer100g = 42.0, proteinPer100g = 0.0, carbsPer100g = 10.6, fatPer100g = 0.0,
+            missingFields = emptySet(),
+        )
+        coEvery { foodLookupRepo.lookupBarcode("5449000000996") } returns Result.success(food)
+        val viewModel = createViewModel()
+
+        viewModel.events.test {
+            viewModel.lookupBarcode("5449000000996")
+            // Reset before the launched lookup coroutine has had a chance to complete.
+            viewModel.resetState()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            expectNoEvents()
+            val state = viewModel.uiState.value
+            assertEquals(null, state.selectedFood)
+            assertEquals(SearchState.Idle, state.searchState)
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     @Test
