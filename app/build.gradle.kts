@@ -22,8 +22,36 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Release signing material comes from the environment so that no key
+    // material lives in the repository. Without all four variables the release
+    // build is left unsigned.
+    val releaseKeystorePath = System.getenv("HW_KEYSTORE_PATH")
+    val releaseKeystorePassword = System.getenv("HW_KEYSTORE_PASSWORD")
+    val releaseKeyAlias = System.getenv("HW_KEY_ALIAS")
+    val releaseKeyPassword = System.getenv("HW_KEY_PASSWORD")
+    val hasReleaseSigning = listOf(
+        releaseKeystorePath,
+        releaseKeystorePassword,
+        releaseKeyAlias,
+        releaseKeyPassword
+    ).all { !it.isNullOrBlank() }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

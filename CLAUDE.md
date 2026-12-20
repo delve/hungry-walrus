@@ -32,6 +32,8 @@ Android nutrition tracking app. Local-first, no backend. Kotlin + Jetpack Compos
 - Build and unit test: `./gradlew build test`
 - Debug APK: `./gradlew assembleDebug`
 - CI: `.github/workflows/ci.yml` runs `./gradlew build test` on every pull request and on pushes to `main` (ubuntu-latest, JDK 17, Gradle caching). A pull request is mergeable only when it is green.
+- Release APK (signed when `HW_KEYSTORE_PATH`, `HW_KEYSTORE_PASSWORD`, `HW_KEY_ALIAS`, `HW_KEY_PASSWORD` are set, otherwise unsigned): `./gradlew assembleRelease`
+- Release: pushing a `v*` tag runs `.github/workflows/release.yml` (build, test, signed APK, GitHub Release); it can also be run manually. Setup and sideloading are in `docs/release.md`.
 - Further commands are added by the devops role.
 
 ## Work order
