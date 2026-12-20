@@ -123,9 +123,13 @@ fun HungryWalrusNavHost(
             )
         }
 
+        // The ingredient sub-flow shares one AddEntryViewModel scoped to the recipe entry, so
+        // it is reset each time the user picks an ingredient method; otherwise the search
+        // query, results and weight from the previous ingredient would reappear.
         composable(Routes.RECIPE_CREATE) { backStackEntry ->
             val recipeViewModel: CreateRecipeViewModel = hiltViewModel()
             ObserveNewIngredient(backStackEntry, recipeViewModel)
+            val ingredientEntryViewModel: AddEntryViewModel = hiltViewModel(backStackEntry)
 
             CreateRecipeScreen(
                 viewModel = recipeViewModel,
@@ -134,9 +138,11 @@ fun HungryWalrusNavHost(
                     navController.popBackStack(Routes.RECIPES, inclusive = false)
                 },
                 onNavigateToIngredientSearch = { source ->
+                    ingredientEntryViewModel.resetState(ingredientMode = true)
                     navController.navigate(Routes.logSearch(source))
                 },
                 onNavigateToIngredientBarcode = {
+                    ingredientEntryViewModel.resetState(ingredientMode = true)
                     navController.navigate(Routes.LOG_BARCODE)
                 },
             )
@@ -148,6 +154,7 @@ fun HungryWalrusNavHost(
         ) { backStackEntry ->
             val recipeViewModel: CreateRecipeViewModel = hiltViewModel()
             ObserveNewIngredient(backStackEntry, recipeViewModel)
+            val ingredientEntryViewModel: AddEntryViewModel = hiltViewModel(backStackEntry)
 
             CreateRecipeScreen(
                 viewModel = recipeViewModel,
@@ -156,9 +163,11 @@ fun HungryWalrusNavHost(
                     navController.popBackStack(Routes.RECIPES, inclusive = false)
                 },
                 onNavigateToIngredientSearch = { source ->
+                    ingredientEntryViewModel.resetState(ingredientMode = true)
                     navController.navigate(Routes.logSearch(source))
                 },
                 onNavigateToIngredientBarcode = {
+                    ingredientEntryViewModel.resetState(ingredientMode = true)
                     navController.navigate(Routes.LOG_BARCODE)
                 },
             )
@@ -435,19 +444,26 @@ fun HungryWalrusNavHost(
                     onClose = {
                         navController.popBackStack(Routes.DAILY_PROGRESS, inclusive = false)
                     },
+                    // Each method choice starts a new entry, so inputs left in the shared
+                    // ViewModel by a method the user backed out of are cleared first.
                     onNavigateToUsdaSearch = {
+                        viewModel.resetState()
                         navController.navigate(Routes.logSearch("usda"))
                     },
                     onNavigateToOffSearch = {
+                        viewModel.resetState()
                         navController.navigate(Routes.logSearch("off"))
                     },
                     onNavigateToBarcode = {
+                        viewModel.resetState()
                         navController.navigate(Routes.LOG_BARCODE)
                     },
                     onNavigateToManual = {
+                        viewModel.resetState()
                         navController.navigate(Routes.LOG_MANUAL)
                     },
                     onNavigateToRecipeSelect = {
+                        viewModel.resetState()
                         navController.navigate(Routes.LOG_RECIPE_SELECT)
                     },
                 )
