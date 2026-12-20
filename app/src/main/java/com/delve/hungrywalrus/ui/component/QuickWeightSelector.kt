@@ -52,8 +52,8 @@ internal sealed interface QuickWeightChip {
 /**
  * Builds the ordered chip list for [QuickWeightSelector].
  *
- * The "100%" chip leads the group when it applies, followed by the gram presets in the order
- * supplied by the caller. When no reference total weight is known the chip is dropped entirely
+ * The "100%" chip leads the group when it applies, followed by the gram presets in ascending
+ * order, whatever order the caller supplies. When no reference total weight is known the chip is dropped entirely
  * and the group simply begins with the first gram preset — no placeholder occupies the leading
  * position.
  *
@@ -75,7 +75,7 @@ internal fun quickWeightChips(
             selected = selectedValue != null && selectedValue.toDouble() == hundredPercentWeight,
         )
     }
-    options.mapTo(chips) { weight ->
+    options.sorted().mapTo(chips) { weight ->
         QuickWeightChip.Grams(weightG = weight, selected = selectedValue == weight)
     }
     return chips

@@ -64,10 +64,21 @@ class QuickWeightSelectorTest {
     }
 
     @Test
-    fun `gram chip order follows the order supplied by the caller`() {
-        val result = chips(options = listOf(10, 30, 75))
+    fun `gram chips are sorted ascending whatever order the caller supplies`() {
+        val result = chips(options = listOf(75, 10, 30))
 
         assertEquals(listOf("10g", "30g", "75g"), result.map { it.label })
+    }
+
+    @Test
+    fun `100 percent chip still leads when the gram options are unsorted`() {
+        val result = chips(
+            options = listOf(75, 10, 30),
+            show100Percent = true,
+            hundredPercentWeight = 420.0,
+        )
+
+        assertEquals(listOf("100%", "10g", "30g", "75g"), result.map { it.label })
     }
 
     @Test
