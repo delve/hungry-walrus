@@ -8,11 +8,8 @@ import org.junit.Test
 /**
  * Unit tests for [OfflineException].
  *
- * Added in Pass 2 of the domain layer code review (alongside the move of
- * `OfflineException.kt` from `com.delve.hungrywalrus.domain` to
- * `com.delve.hungrywalrus.domain.model` per finding O07). The move itself
- * does not change behaviour, but the previously untested class now lives
- * in its prescribed location and has baseline tests for the public surface.
+ * Covers the public surface of [OfflineException], which lives in
+ * `com.delve.hungrywalrus.domain.model`.
  */
 class OfflineExceptionTest {
 

@@ -21,9 +21,8 @@ class ValidateFoodDataUseCaseEdgeCaseTest {
      * arguments automatically, matching the invariant documented in architecture §6.3
      * ("`missingFields` is derived: any field that is null is included in the set").
      *
-     * The previously-accepted explicit `missingFields` parameter was removed per code-review
-     * finding O08 to eliminate the latent risk of constructing inconsistent test fixtures
-     * (e.g. `makeFood(kcal = null)` without supplying the matching `missingFields`).
+     * Deriving `missingFields` keeps fixtures consistent: `makeFood(kcal = null)` always
+     * reports `kcal` as missing.
      */
     private fun makeFood(
         kcal: Double? = 100.0,
@@ -166,7 +165,7 @@ class ValidateFoodDataUseCaseEdgeCaseTest {
         assertTrue(useCase.isComplete(complete))
     }
 
-    // --- O08: makeFood helper derives missingFields from nullable inputs ---
+    // --- makeFood helper derives missingFields from nullable inputs ---
 
     @Test
     fun `makeFood helper derives empty missingFields when all values supplied`() {
