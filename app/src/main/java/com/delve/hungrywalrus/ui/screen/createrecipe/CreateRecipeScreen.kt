@@ -26,8 +26,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -35,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,7 +58,6 @@ fun CreateRecipeScreen(
     viewModel: CreateRecipeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
     var showMethodSheet by rememberSaveable { mutableStateOf(false) }
     var showInlineAddDialog by rememberSaveable { mutableStateOf(false) }
@@ -93,10 +89,7 @@ fun CreateRecipeScreen(
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                CreateRecipeUiEvent.RecipeSaved -> {
-                    snackbarHostState.showSnackbar("Recipe saved")
-                    onRecipeSaved()
-                }
+                CreateRecipeUiEvent.RecipeSaved -> onRecipeSaved()
             }
         }
     }
@@ -133,7 +126,6 @@ fun CreateRecipeScreen(
                 },
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         if (uiState.isLoading) {
             Column(

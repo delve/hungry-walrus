@@ -39,6 +39,17 @@ import com.delve.hungrywalrus.ui.screen.summaries.SummariesScreen
 private fun NavController.findBackStackEntry(route: String): NavBackStackEntry? =
     try { getBackStackEntry(route) } catch (_: Exception) { null }
 
+private const val RECIPE_LIST_MESSAGE_KEY = "message"
+
+/**
+ * Pops back to the recipe list immediately and hands it [message] to show as a snackbar,
+ * so the confirmation appears on the list rather than delaying navigation.
+ */
+private fun NavController.returnToRecipeList(message: String) {
+    findBackStackEntry(Routes.RECIPES)?.savedStateHandle?.set(RECIPE_LIST_MESSAGE_KEY, message)
+    popBackStack(Routes.RECIPES, inclusive = false)
+}
+
 /** Returns the nearest recipe back-stack entry, or null if no recipe screen is on the stack. */
 private fun NavController.recipeBackStackEntryOrNull(): NavBackStackEntry? =
     findBackStackEntry(Routes.RECIPE_CREATE) ?: findBackStackEntry(Routes.RECIPE_EDIT)
@@ -100,8 +111,13 @@ fun HungryWalrusNavHost(
             )
         }
 
-        composable(Routes.RECIPES) {
+        composable(Routes.RECIPES) { backStackEntry ->
+            val message by backStackEntry.savedStateHandle
+                .getStateFlow<String?>(RECIPE_LIST_MESSAGE_KEY, null)
+                .collectAsStateWithLifecycle()
             RecipeListScreen(
+                message = message,
+                onMessageShown = { backStackEntry.savedStateHandle[RECIPE_LIST_MESSAGE_KEY] = null },
                 onNavigateToDetail = { id ->
                     navController.navigate(Routes.recipeDetail(id))
                 },
@@ -117,6 +133,7 @@ fun HungryWalrusNavHost(
         ) {
             RecipeDetailScreen(
                 onNavigateBack = { navController.popBackStack() },
+                onRecipeDeleted = { navController.returnToRecipeList("Recipe deleted") },
                 onNavigateToEdit = { id ->
                     navController.navigate(Routes.recipeEdit(id))
                 },
@@ -135,7 +152,7 @@ fun HungryWalrusNavHost(
                 viewModel = recipeViewModel,
                 onClose = { navController.popBackStack() },
                 onRecipeSaved = {
-                    navController.popBackStack(Routes.RECIPES, inclusive = false)
+                    navController.returnToRecipeList("Recipe saved")
                 },
                 onNavigateToIngredientSearch = { source ->
                     ingredientEntryViewModel.resetState(ingredientMode = true)
@@ -160,7 +177,7 @@ fun HungryWalrusNavHost(
                 viewModel = recipeViewModel,
                 onClose = { navController.popBackStack() },
                 onRecipeSaved = {
-                    navController.popBackStack(Routes.RECIPES, inclusive = false)
+                    navController.returnToRecipeList("Recipe saved")
                 },
                 onNavigateToIngredientSearch = { source ->
                     ingredientEntryViewModel.resetState(ingredientMode = true)
