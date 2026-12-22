@@ -749,7 +749,7 @@ Both buttons are deliberately large per the product decision for easy-to-hit con
 
 4. **Timestamps**: Created and last updated dates in `bodySmall` / `onSurfaceVariant` at the bottom.
 
-5. **Delete confirmation dialog**: `AlertDialog`. Title: "Delete recipe?". Body: "'{recipe name}' will be permanently deleted. Previously logged entries are not affected." Buttons: "Cancel" (text) and "Delete" (text, `error` colour). On confirm: deletes via `RecipeDetailViewModel`, navigates back to `recipes`, Snackbar: "Recipe deleted".
+5. **Delete confirmation dialog**: `AlertDialog`. Title: "Delete recipe?". Body: "'{recipe name}' will be permanently deleted. Previously logged entries are not affected." Buttons: "Cancel" (text) and "Delete" (text, `error` colour). On confirm: deletes via `RecipeDetailViewModel`, navigates back to `recipes` immediately, and the `recipes` screen shows the Snackbar "Recipe deleted".
 
 **States**:
 
@@ -817,7 +817,7 @@ Both buttons are deliberately large per the product decision for easy-to-hit con
 
 5. **Add Ingredient button**: `OutlinedButton` full-width. Text: "+ Add Ingredient". On tap: opens a modal bottom sheet for method selection that reuses the food lookup methods (USDA search, OFF search, barcode scan, manual entry). After selecting a food item and entering a weight, the ingredient is added to the in-memory ingredient list in `CreateRecipeViewModel` and the bottom sheet sub-flow dismisses, returning to the recipe screen with totals updated. The confirmation screen used in meal logging is skipped for ingredient addition.
 
-6. **Save Recipe button**: Full-width `FilledButton`. Text: "Save Recipe". Disabled if the recipe name is empty or no ingredients are present. On tap: saves via `CreateRecipeViewModel`. The recipe's total nutritional values are computed from the ingredients (sum of each ingredient's scaled values). Navigates back to `recipes` (or `recipes/detail/{id}` for edits). Snackbar: "Recipe saved".
+6. **Save Recipe button**: Full-width `FilledButton`. Text: "Save Recipe". Disabled if the recipe name is empty or no ingredients are present. On tap: saves via `CreateRecipeViewModel`. The recipe's total nutritional values are computed from the ingredients (sum of each ingredient's scaled values). Navigates back to `recipes` immediately (for both create and edit), and the `recipes` screen shows the Snackbar "Recipe saved".
 
 **Ingredient addition sub-flow**: To minimise navigation complexity, the ingredient lookup uses the same search/manual entry screens as meal logging but with a flag in the navigation arguments indicating "ingredient mode". In ingredient mode:
 - The confirmation screen is skipped.
@@ -1230,7 +1230,7 @@ Note: this flow never reaches `log/weight_entry`, so the quick-select chip group
    - Add a new ingredient by tapping "+ Add Ingredient" (same sub-flow as creation).
    - Change the recipe name.
    - **Edit an existing ingredient in-place by tapping its row.** This opens the Edit Ingredient bottom sheet (Section 3.13a) pre-populated with that ingredient's current name, weight, and per-100g values. The user can change any of these fields. Tapping **Save** on the sheet applies the change to the in-memory ingredient list, updates the recipe screen's live totals immediately, and dismisses the sheet. Tapping **Cancel** (or the X icon, or dragging the sheet down, or tapping outside the sheet) discards the change and dismisses the sheet without modifying the ingredient. No database write occurs at this point -- the edit is held in memory until the user saves the whole recipe.
-5. User taps **"Save Recipe"**. -> Recipe updated (all in-memory changes flushed in a single transaction). Navigates to `recipes/detail/{id}`.
+5. User taps **"Save Recipe"**. -> Recipe updated (all in-memory changes flushed in a single transaction). Navigates to `recipes`, which shows the Snackbar "Recipe saved".
 
 ### 4.8 Nutrition Plan Setup
 
