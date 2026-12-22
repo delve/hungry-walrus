@@ -49,6 +49,9 @@ coroutines-test = "1.9.0"
 turbine = "1.2.0"
 room-testing = "2.7.0"
 robolectric = "4.14.1"
+# Android framework jars Robolectric loads (SDK 33 from @Config, SDK 35 as the app target); must match the Robolectric version.
+robolectric-android-all-sdk33 = "13-robolectric-9030017-i7"
+robolectric-android-all-sdk35 = "15-robolectric-12650502-i7"
 androidx-test-core = "1.6.1"
 
 [libraries]
@@ -121,6 +124,8 @@ mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines-test" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+robolectric-android-all-sdk33 = { group = "org.robolectric", name = "android-all-instrumented", version.ref = "robolectric-android-all-sdk33" }
+robolectric-android-all-sdk35 = { group = "org.robolectric", name = "android-all-instrumented", version.ref = "robolectric-android-all-sdk35" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidx-test-core" }
 
 [plugins]

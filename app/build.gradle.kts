@@ -61,7 +61,33 @@ android {
     }
 }
 
+// Robolectric's Android framework jar is resolved by Gradle (cached and retried like any other
+// dependency) and handed to the tests, so Robolectric never downloads it from Maven Central itself.
+// One configuration per SDK jar: both share a module name, so a single configuration would
+// resolve to only the newest version.
+val robolectricAndroidAllSdk33 by configurations.creating {
+    isCanBeConsumed = false
+}
+val robolectricAndroidAllSdk35 by configurations.creating {
+    isCanBeConsumed = false
+}
+
+val syncRobolectricAndroidAll by tasks.registering(Sync::class) {
+    from(robolectricAndroidAllSdk33, robolectricAndroidAllSdk35)
+    into(layout.buildDirectory.dir("robolectric-deps"))
+}
+
+tasks.withType<Test>().configureEach {
+    dependsOn(syncRobolectricAndroidAll)
+    val depsDir = layout.buildDirectory.dir("robolectric-deps")
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", depsDir.get().asFile.absolutePath)
+}
+
 dependencies {
+    robolectricAndroidAllSdk33(libs.robolectric.android.all.sdk33)
+    robolectricAndroidAllSdk35(libs.robolectric.android.all.sdk35)
+
     // Compose BOM
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)
