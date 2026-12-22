@@ -46,8 +46,7 @@ private const val RECIPE_LIST_MESSAGE_KEY = "message"
  * so the confirmation appears on the list rather than delaying navigation.
  */
 private fun NavController.returnToRecipeList(message: String) {
-    runCatching { getBackStackEntry(Routes.RECIPES) }
-        .getOrNull()?.savedStateHandle?.set(RECIPE_LIST_MESSAGE_KEY, message)
+    findBackStackEntry(Routes.RECIPES)?.savedStateHandle?.set(RECIPE_LIST_MESSAGE_KEY, message)
     popBackStack(Routes.RECIPES, inclusive = false)
 }
 

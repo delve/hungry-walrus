@@ -22,11 +22,11 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -56,8 +56,10 @@ fun RecipeListScreen(
 
     LaunchedEffect(message) {
         if (message != null) {
-            onMessageShown()
+            // Cleared only after the snackbar finishes: clearing first would change the
+            // effect key and cancel the snackbar immediately.
             snackbarHostState.showSnackbar(message)
+            onMessageShown()
         }
     }
 
